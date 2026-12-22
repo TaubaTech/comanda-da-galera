@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comanda da galera</title>
+<meta name="claude:search" content="Checklist para dividir uma conta de bar entre amigos. Permite atribuir itens ou frações a cada pessoa, riscar quem já pagou e ver quanto falta.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--ink:#14152b;--mut:#6b6e8a;--line:#e3e4f0;--ac:#5b4bff;--ok:#0a9f5b;--okbg:#e0f8ec;--warn:#b26a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0d1c;--card:#17182e;--ink:#eef0ff;--mut:#9a9dbd;--line:#2a2c4a;--ac:#8b7dff;--ok:#3ee594;--okbg:#10382a;--warn:#ffbd59;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c0d1c;--card:#17182e;--ink:#eef0ff;--mut:#9a9dbd;--line:#2a2c4a;--ac:#8b7dff;--ok:#3ee594;--okbg:#10382a;--warn:#ffbd59;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Sora,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:14px}
+h1{margin:4px 0 12px;font-size:26px;font-weight:800;letter-spacing:-.03em}h2{font-size:18px;margin:26px 0 10px}
+.hero{background:linear-gradient(135deg,#4a37f0,#8a2be2 60%,#c0267e);color:#fff;border-radius:24px;padding:20px;box-shadow:0 16px 36px #5b3bff44}
+.big{font-size:38px;font-weight:800;letter-spacing:-.04em}
+.bar{height:8px;border-radius:9px;background:#8884;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:#3ee594;border-radius:9px;transition:width .4s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid div{background:#ffffff22;border-radius:14px;padding:9px 11px;font-size:12px}.grid b{display:block;font-size:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.box.pago{background:var(--okbg);border-color:var(--ok)}.pago b{color:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+small{color:var(--mut);display:block;font-size:12px}
+button{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 13px;min-height:38px;transition:transform .1s}
+button:active{transform:scale(.94)}button:disabled{opacity:.3}
+button.paid{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+button.on{outline:3px solid var(--ac);outline-offset:1px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.done{text-decoration:line-through}
+.w{color:var(--warn)}
+.pick{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 2px;z-index:2;max-height:45vh;overflow:auto}
+input{font:inherit;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-width:0}
+</style></head><body><main>
+<h1>Comanda da galera 🍻</h1>
+<div class="hero" id="sum"></div>
+<div class="pick"><small>1. Toque em quem pagou. 2. Toque na parte do item.</small><div class="chips" id="chips"></div></div>
+<h2>Itens</h2><div id="items"></div>
+<h2>Pessoas</h2><div id="people"></div>
+<div class="row"><input id="nome" placeholder="Nome de mais alguém" aria-label="Nome"><button id="add">Adicionar</button></div>
+<p class="row"><button id="copy">Copiar resumo</button><button id="reset">Recomeçar</button></p>
+</main><script>
+const I=[["Caução cartão",1,700],["Balde com 6 cervejas",5,10000],["Combo Chivas 12 anos",1,48000],["Combo Absolut",1,38000],["Red Bull",2,2400],["Água sem gás",5,800],["Água com gás",1,800],["Corona Long Neck",1,1800],["BIS",1,750],["Bombom",2,300]];
+const fresh=()=>({n:["Lucas","Paty","Mari","Gerson","Tigu","Igor","Robertinho","Kanashiro","Ale","Giovani","Ton","Fran"],base:{Robertinho:16000,Ton:16000,Giovani:2150,Kanashiro:26800,Paty:14500},
+a:[[2,"Robertinho",16000],[2,"Ton",16000],[2,"Kanashiro",16000],[1,"Kanashiro",10000],[3,"Paty",12700],[7,"Paty",1800],[5,"Giovani",800],[8,"Giovani",750],[9,"Giovani",600]]});
+const K="comanda-v1";let S=fresh(),sel="Lucas";
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.a)S=s}catch(e){}
+const $=id=>document.getElementById(id),R=c=>"R$ "+(c/100).toFixed(2).replace(".",",");
+const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const sum=f=>S.a.filter(f).reduce((t,x)=>t+x[2],0);
+const items=p=>sum(x=>x[1]===p),paid=p=>Math.max(S.base[p]||0,items(p));
+const left=i=>I[i][1]*I[i][2]-sum(x=>x[0]===i);
+function draw(){
+try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+const tot=I.reduce((t,x)=>t+x[1]*x[2],0),pg=S.n.reduce((t,p)=>t+paid(p),0),at=sum(()=>true);
+$("sum").innerHTML=`Já pago<div class="big">${R(pg)}</div>de ${R(tot)} consumidos<div class="bar"><i style="width:${Math.min(100,pg/tot*100)}%"></i></div><div class="grid">${[["Falta pagar",Math.max(0,tot-pg)],["Itens sem dono",tot-at],["Sobra no cartão",150000-tot],["Pessoas que pagaram",S.n.filter(paid).length+" de "+S.n.length]].map(x=>`<div>${x[0]}<b>${typeof x[1]=="number"?R(x[1]):x[1]}</b></div>`).join("")}</div>`;
+$("chips").innerHTML=S.n.map((p,i)=>`<button data-p="${i}" class="${paid(p)?"paid ":""}${p===sel?"on":""}" aria-pressed="${p===sel}">${paid(p)?"✓ ":""}<span class="${paid(p)?"done":""}">${esc(p)}</span></button>`).join("");
+$("items").innerHTML=I.map((x,i)=>{const l=left(i),u=x[2];
+const b=[["1 un.",u],["½",Math.round(u/2)],["⅓",Math.round(u/3)],["Resto",l]].map(o=>`<button data-i="${i}" data-v="${o[1]}" ${l<=0||o[1]>l+2?"disabled":""}>${o[0]}${l>0&&o[0]!="Resto"?" "+R(o[1]):""}</button>`).join("");
+const who=S.a.map((y,k)=>y[0]===i?`<button data-del="${k}" aria-label="Remover">${esc(y[1])} ${R(y[2])} ✕</button>`:"").join("");
+return `<div class="box ${l<=0?"pago":""}"><div class="row"><b class="${l<=0?"done":""}">${["💳","🍺","🥃","🍸","⚡","💧","🫧","🍋","🍫","🍬"][i]} ${x[1]}× ${x[0]}</b><b>${R(x[1]*u)}</b></div><small>${l>0?"Falta "+R(l):"Quitado ✅"}</small><div class="bar"><i style="width:${100-Math.max(0,l)/(x[1]*u)*100}%;background:var(--ok)"></i></div>${l>0?`<div class="chips">${b}</div>`:""}<div class="chips" style="margin-top:6px">${who}</div></div>`}).join("");
+$("people").innerHTML=S.n.map(p=>{const v=paid(p),c=v-items(p),d=S.a.filter(y=>y[1]===p).map(y=>I[y[0]][0]+" "+R(y[2]));
+return `<div class="box ${v?"pago":""}"><div class="row"><b class="${v?"done":""}">${esc(p)}</b><b>${v?R(v)+" ✅":"Pendente"}</b></div><small>${d.join(", ")||"Nada atribuído"}</small>${c>0?`<small class="w">${R(c)} pagos sem item definido</small>`:""}</div>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.p)sel=S.n[d.p];
+else if(d.i){const i=+d.i,l=left(i);let v=+d.v;if(Math.abs(l-v)<=2)v=l;S.a.push([i,sel,v])}
+else if(d.del)S.a.splice(+d.del,1);
+else if(b.id==="add"){const n=$("nome").value.trim();if(n&&!S.n.includes(n)){S.n.push(n);sel=n;$("nome").value=""}}
+else if(b.id==="reset"){if(b.dataset.ok){S=fresh();sel="Lucas";delete b.dataset.ok;b.textContent="Recomeçar"}else{b.dataset.ok=1;b.textContent="Toque de novo para apagar";return}}
+else if(b.id==="copy"){const t=S.n.map(p=>p+": "+(paid(p)?R(paid(p))+" ✅":"pendente")).join("\n");Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>b.textContent="Resumo copiado",()=>b.textContent="Não deu para copiar");return}
+draw()});
+draw();
+</script></body></html>
