@@ -44,7 +44,6 @@ const I=[["Caução cartão",1,700],["Balde com 6 cervejas",5,10000],["Combo Chi
 const fresh=()=>({n:["Lucas","Paty","Mari","Gerson","Tigu","Igor","Robertinho","Kanashiro","Ale","Giovani","Ton","Fran"],base:{Robertinho:16000,Ton:16000,Giovani:2150,Kanashiro:26800,Paty:14500},
 a:[[2,"Robertinho",16000],[2,"Ton",16000],[2,"Kanashiro",16000],[1,"Kanashiro",10000],[3,"Paty",12700],[7,"Paty",1800],[5,"Giovani",800],[8,"Giovani",750],[9,"Giovani",600]]});
 const K="comanda-v1";let S=fresh(),sel="Lucas";
-try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.a)S=s}catch(e){}
 const $=id=>document.getElementById(id),R=c=>"R$ "+(c/100).toFixed(2).replace(".",",");
 const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const sum=f=>S.a.filter(f).reduce((t,x)=>t+x[2],0);
