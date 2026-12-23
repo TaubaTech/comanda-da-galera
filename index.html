@@ -41,8 +41,8 @@ input{font:inherit;padding:10px 14px;border-radius:99px;border:1px solid var(--l
 <p class="row"><button id="copy">Copiar resumo</button><button id="reset">Recomeçar</button></p>
 </main><script>
 const I=[["Caução cartão",1,700],["Balde com 6 cervejas",5,10000],["Combo Chivas 12 anos",1,48000],["Combo Absolut",1,38000],["Red Bull",2,2400],["Água sem gás",5,800],["Água com gás",1,800],["Corona Long Neck",1,1800],["BIS",1,750],["Bombom",2,300]];
-const fresh=()=>({n:["Lucas","Paty","Mari","Gerson","Tigu","Robertinho","Kanashiro","Ale","Giovani","Ton","Fran"],base:{Robertinho:16000,Ton:16000,Giovani:2150,Kanashiro:26800,Paty:14500,Mari:16667,Gerson:10000,Fran:11600,Tigu:10000,Lucas:10000},
-a:[[2,"Robertinho",16000],[2,"Ton",16000],[2,"Kanashiro",16000],[1,"Kanashiro",10000],[3,"Paty",12700],[7,"Paty",1800],[5,"Giovani",800],[8,"Giovani",750],[9,"Giovani",600],[3,"Mari",12667],[5,"Mari",1600],[4,"Mari",2400],[1,"Gerson",10000],[1,"Fran",10000],[5,"Fran",1600],[1,"Tigu",10000],[1,"Lucas",10000]]});
+const fresh=()=>({n:["Lucas","Paty","Mari","Gerson","Tigu","Robertinho","Kanashiro","Ale","Giovani","Ton","Fran"],base:{Robertinho:16000,Ton:16000,Giovani:2150,Kanashiro:26800,Paty:14500,Mari:16667,Gerson:10000,Fran:11600,Tigu:10000,Lucas:10000,Ale:13200},
+a:[[2,"Robertinho",16000],[2,"Ton",16000],[2,"Kanashiro",16000],[1,"Kanashiro",10000],[3,"Paty",12700],[7,"Paty",1800],[5,"Giovani",800],[8,"Giovani",750],[9,"Giovani",600],[3,"Mari",12667],[5,"Mari",1600],[4,"Mari",2400],[1,"Gerson",10000],[1,"Fran",10000],[5,"Fran",1600],[1,"Tigu",10000],[1,"Lucas",10000],[3,"Ale",12633]]});
 const K="comanda-v1";let S=fresh(),sel="Lucas";
 const $=id=>document.getElementById(id),R=c=>"R$ "+(c/100).toFixed(2).replace(".",",");
 const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
